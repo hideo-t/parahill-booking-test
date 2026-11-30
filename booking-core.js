@@ -1,0 +1,6 @@
+export const plans={day:{name:'温泉 ＋ 観劇（日帰り）',price:2500},stay:{name:'観劇を楽しむ、温泉泊（1泊）',price:12000}};
+export function localDay(now=new Date()){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
+export function addDays(day,n){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+export function validate(s,today=localDay()){if(!plans[s.plan])return 'プランを選択してください。'; if(!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!Number.isFinite(Date.parse(s.date+'T00:00:00Z'))||new Date(s.date+'T00:00:00Z').toISOString().slice(0,10)!==s.date)return '有効な日付を選択してください。';if(s.date<addDays(today,1)||s.date>addDays(today,90))return '日付は明日から90日以内を選択してください。';if(!Number.isInteger(Number(s.guests))||Number(s.guests)<1||Number(s.guests)>6)return '人数は1〜6名で選択してください。';if(!['昼の部（仮）','夜の部（仮）'].includes(s.show))return '公演枠を選んでください。';return '';}
+export function total(s){if(!plans[s.plan]||!Number.isInteger(Number(s.guests))||Number(s.guests)<1||Number(s.guests)>6)throw new Error('Invalid booking');return plans[s.plan].price*Number(s.guests)}
+export function demoAvailable(date){return new Date(date+'T00:00:00Z').getUTCDate()%7!==0}
